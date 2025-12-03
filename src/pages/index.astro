@@ -1,16 +1,849 @@
 ---
-
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fake News Detector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+
+  <body class="page">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">Fake News Detector</span>
+        </div>
+
+
+        <button class="btn btn--primary btn--small" type="button">
+          Inicio
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="page-main">
+      <!-- SECCIÓN PRINCIPAL: FORMULARIO DE ANÁLISIS -->
+      <section
+        id="scan"
+        class="card card--hero"
+        aria-labelledby="scan-heading"
+      >
+        <header class="card__header">
+          <p class="eyebrow">Verifica las noticias</p>
+          <h1 id="scan-heading" class="card__title">
+            Detector de noticias falsas
+          </h1>
+          <p class="card__subtitle">
+            Pega el texto de una noticia y nuestro modelo te mostrará si parece
+            verdadera o falsa.
+          </p>
+        </header>
+
+        <article class="card__body">
+          <form id="news-form" class="form" novalidate>
+            <div class="form__group">
+              <label for="news-title" class="form__label">
+                Título de la noticia (opcional)
+              </label>
+              <input
+                id="news-title"
+                name="title"
+                type="text"
+                class="form__input"
+                placeholder="Titular de la noticia"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form__group">
+              <label for="news-text" class="form__label">
+                Texto del artículo
+              </label>
+              <textarea
+                id="news-text"
+                name="text"
+                class="form__textarea"
+                rows="7"
+                placeholder="Pega aquí el texto completo o el resumen de la noticia..."
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn--primary btn--full"
+            >
+              Analizar veracidad
+            </button>
+          </form>
+
+          <p
+            id="form-error"
+            class="feedback feedback--error"
+            role="alert"
+            aria-live="polite"
+            hidden
+          >
+            Por favor, ingresa al menos algo de texto.
+          </p>
+        </article>
+      </section>
+
+      <!-- ESTADO: ANALIZANDO -->
+      <section
+        id="analyzing"
+        class="card card--status"
+        aria-live="polite"
+        hidden
+      >
+        <header class="card__header card__header--center">
+          <h2 class="card__title">Analizando…</h2>
+          <p class="card__subtitle">
+            Nuestro modelo está revisando el lenguaje, el tono y la
+            consistencia del contenido.
+          </p>
+        </header>
+
+        <article class="card__body card__body--center">
+          <ul class="status-list" aria-label="Dimensiones analizadas">
+            <li class="status-list__item">
+              <span aria-hidden="true">🔍</span>
+              <p>Sesgos y exageraciones</p>
+            </li>
+            <li class="status-list__item">
+              <span aria-hidden="true">😊</span>
+              <p>Lenguaje emocional</p>
+            </li>
+            <li class="status-list__item">
+              <span aria-hidden="true">📊</span>
+              <p>Coherencia del contenido</p>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="btn btn--ghost btn--small"
+            disabled
+            aria-disabled="true"
+          >
+            Cancelar análisis
+          </button>
+        </article>
+      </section>
+
+      <!-- MENSAJE DE ERROR DE SERVIDOR -->
+      <p
+        id="server-error"
+        class="feedback feedback--error"
+        role="alert"
+        aria-live="polite"
+        hidden
+      >
+        Error al conectar con el servidor.<code>http://localhost:8000</code>.
+      </p>
+
+      <!-- SECCIÓN: CÓMO FUNCIONA -->
+      <section id="how" class="info-section" aria-labelledby="how-heading">
+        <header class="info-section__header">
+          <h2 id="how-heading" class="info-section__title">
+            Cómo funciona
+          </h2>
+        </header>
+        <article class="info-section__body">
+          <p>
+            El texto de la noticia se transforma en vectores numéricos mediante
+            TF-IDF. A partir de esos vectores, un modelo de clasificación
+            entrenado con noticias reales y falsas de medios bolivianos estima
+            la probabilidad de que el contenido sea verdadero o falso.
+          </p>
+        </article>
+      </section>
+
+      <!-- SECCIÓN: ACERCA DEL PROYECTO -->
+      <section id="about" class="info-section" aria-labelledby="about-heading">
+        <header class="info-section__header">
+          <h2 id="about-heading" class="info-section__title">
+            Acerca del proyecto
+          </h2>
+        </header>
+        <article class="info-section__body">
+          <p>
+            Este proyecto universitario explora el uso de técnicas de
+            inteligencia artificial para apoyar la detección de desinformación.
+            No reemplaza el criterio humano, pero puede servir como una alerta
+            temprana para priorizar qué noticias revisar con más detalle.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <!-- MODAL DE RESULTADO -->
+    <section
+      id="result-modal"
+      class="modal modal--hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="result-dialog-title"
+      aria-describedby="result-dialog-description"
+    >
+      <div class="modal__backdrop" aria-hidden="true"></div>
+
+      <div class="modal__dialog">
+        <header class="modal__header">
+          <div class="modal__header-text">
+            <p id="risk-label" class="eyebrow modal__eyebrow"></p>
+            <h2 id="result-dialog-title" class="card__title modal__title">
+              Resultado del análisis
+            </h2>
+          </div>
+          <button
+            id="modal-close"
+            class="modal__close"
+            type="button"
+            aria-label="Cerrar resultado"
+          >
+            ✕
+          </button>
+        </header>
+
+        <p
+          id="result-summary"
+          class="card__subtitle modal__subtitle"
+          id="result-dialog-description"
+        ></p>
+
+        <div class="modal__grid">
+          <!-- BLOQUE PRINCIPAL: VERDADERO / FALSO + % sutil -->
+          <article class="modal__panel modal__panel--primary">
+            <header>
+              <p class="trust-label">Resultado</p>
+            </header>
+            <p id="verdict" class="verdict-text">—</p>
+          </article>
+
+          <!-- BLOQUE LATERAL: METADATOS -->
+          <aside class="modal__panel modal__panel--meta">
+            <h3 id="meta-title" class="meta__title">No title provided</h3>
+
+            <dl class="meta-list">
+              <div class="meta-list__row">
+                <dt class="meta-list__term">Fuente</dt>
+                <dd class="meta-list__value">Texto ingresado por el usuario</dd>
+              </div>
+              <div class="meta-list__row">
+                <dt class="meta-list__term">Fecha de análisis</dt>
+                <dd id="meta-date" class="meta-list__value"></dd>
+              </div>
+              <div class="meta-list__row">
+                <dt class="meta-list__term">Modelo</dt>
+                <dd class="meta-list__value">
+                  Clasificador TF-IDF + Regresión Logística
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer" aria-label="Pie de página">
+      <small class="site-footer__text">
+        inteligencia Artificial I ·  Ingenieria de Sistemas 
+      </small>
+    </footer>
+
+    <!-- ESTILOS -->
+    <style>
+      :root {
+        --bg: #050816;
+        --bg-card: #0b1020;
+        --bg-card-alt: #111827;
+        --accent: #4f46e5;
+        --accent2: #ec4899;
+        --success: #22c55e;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --danger: #f87171;
+        --radius-lg: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body.page {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #111827, #020617 60%);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      /* CABECERA */
+      .site-header {
+        padding: 1.5rem 1.5rem 0;
+      }
+
+      .site-header__inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0.75rem 1.5rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .brand__mark {
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #4f46e5, #22c55e);
+      }
+
+      .brand__name {
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .site-nav__list {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.9rem;
+      }
+
+      .site-nav__list a {
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .site-nav__list a:hover {
+        color: var(--text);
+      }
+
+      /* BOTONES */
+      .btn {
+        border-radius: 999px;
+        border: none;
+        padding: 0.7rem 1.6rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+
+      .btn--primary {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #ffffff;
+        box-shadow: 0 18px 40px rgba(79, 70, 229, 0.6);
+      }
+
+      .btn--primary:hover {
+        filter: brightness(1.05);
+      }
+
+      .btn--ghost {
+        background: transparent;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--text-muted);
+      }
+
+      .btn--full {
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+
+      .btn--small {
+        padding: 0.45rem 1.1rem;
+        font-size: 0.85rem;
+        box-shadow: none;
+      }
+
+      /* CONTENIDO PRINCIPAL */
+      .page-main {
+        max-width: 1080px;
+        margin: 2.5rem auto 3rem;
+        padding: 0 1.5rem 2rem;
+      }
+
+      /* TARJETAS GENERALES */
+      .card {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 26px 60px rgba(15, 23, 42, 0.8);
+        background: var(--bg-card);
+      }
+
+      .card--hero {
+        background: linear-gradient(145deg, #020617, #020617 40%, #111827 100%);
+        padding: 2.25rem 2.5rem 2rem;
+      }
+
+      .card--status {
+        margin-top: 2.5rem;
+        padding: 2.25rem 2.5rem 2.4rem;
+      }
+
+      .card__header {
+        margin-bottom: 1.8rem;
+      }
+
+      .card__header--center {
+        text-align: center;
+      }
+
+      .card__body {
+        display: block;
+      }
+
+      .card__body--center {
+        text-align: center;
+      }
+
+      .card__title {
+        font-size: 2.1rem;
+        margin: 0 0 0.75rem;
+      }
+
+      .card__subtitle {
+        margin: 0;
+        color: var(--text-muted);
+        max-width: 640px;
+        line-height: 1.5;
+      }
+
+      .eyebrow {
+        color: var(--accent2);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin: 0 0 0.75rem;
+      }
+
+      /* FORMULARIO */
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+      }
+
+      .form__group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .form__label {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .form__input,
+      .form__textarea {
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 14px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 0.75rem 0.9rem;
+        color: var(--text);
+        font-size: 0.95rem;
+        resize: vertical;
+      }
+
+      .form__input:focus,
+      .form__textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+      }
+
+      .feedback {
+        margin-top: 0.75rem;
+        font-size: 0.9rem;
+      }
+
+      .feedback--error {
+        color: var(--danger);
+      }
+
+      /* ESTADO ANALIZANDO */
+      .status-list {
+        list-style: none;
+        padding: 0;
+        margin: 2rem 0 1.5rem;
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .status-list__item span {
+        display: block;
+        font-size: 1.4rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* SECCIONES DE INFO */
+      .info-section {
+        margin-top: 3rem;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      .info-section__title {
+        margin: 0 0 0.5rem;
+        color: var(--text);
+        font-size: 1.2rem;
+      }
+
+      .info-section__body {
+        margin: 0;
+      }
+
+      /* MODAL */
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+      }
+
+      .modal.modal--open {
+        display: flex;
+      }
+
+      .modal__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(8px);
+      }
+
+      .modal__dialog {
+        position: relative;
+        max-width: 900px;
+        width: 90%;
+        background: var(--bg-card);
+        border-radius: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        padding: 2.2rem 2.4rem 2.2rem;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+      }
+
+      .modal__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .modal__title {
+        margin-bottom: 0.4rem;
+      }
+
+      .modal__subtitle {
+        margin: 0.5rem 0 1.8rem;
+      }
+
+      .modal__close {
+        border: none;
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text-muted);
+        border-radius: 999px;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .modal__close:hover {
+        color: var(--text);
+        background: rgba(31, 41, 55, 0.9);
+      }
+
+      .modal__grid {
+        margin-top: 1.2rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+        gap: 1.5rem;
+      }
+
+      .modal__panel {
+        border-radius: 20px;
+        padding: 1.7rem 1.8rem;
+      }
+
+      .modal__panel--primary {
+        background: #020617;
+      }
+
+      .modal__panel--meta {
+        background: var(--bg-card-alt);
+      }
+
+      .trust-label {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        margin-bottom: 0.6rem;
+      }
+
+      .verdict-text {
+        font-size: 2.4rem;
+        font-weight: 700;
+        margin: 0 0 0.3rem;
+        letter-spacing: 0.06em;
+      }
+
+      .verdict-real {
+        color: var(--success);
+      }
+
+      .verdict-fake {
+        color: var(--accent2);
+      }
+
+      .trust-subtle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .meta__title {
+        font-weight: 600;
+        margin: 0 0 0.6rem;
+      }
+
+      .meta-list {
+        margin: 0;
+        padding: 0;
+      }
+
+      .meta-list__row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .meta-list__term {
+        font-weight: 500;
+      }
+
+      .meta-list__value {
+        margin: 0;
+        color: var(--text);
+      }
+
+      .risk-real {
+        color: var(--success);
+      }
+
+      .risk-fake {
+        color: var(--accent2);
+      }
+
+      /* FOOTER */
+      .site-footer {
+        padding: 1.5rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .site-footer__text {
+        margin: 0;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 768px) {
+        .site-header__inner {
+          padding-inline: 1rem;
+        }
+
+        .site-nav {
+          display: none;
+        }
+
+        .card--hero,
+        .card--status {
+          padding: 1.75rem 1.5rem;
+        }
+
+        .card__title {
+          font-size: 1.8rem;
+        }
+
+        .status-list {
+          flex-direction: column;
+        }
+
+        .modal__dialog {
+          padding: 1.7rem 1.5rem;
+        }
+
+        .modal__grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+
+    <!-- LÓGICA DE LA PÁGINA -->
+    <script>
+      const API_URL = "http://localhost:8000/api/predict";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("news-form");
+        const textArea = document.getElementById("news-text");
+        const titleInput = document.getElementById("news-title");
+        const formError = document.getElementById("form-error");
+
+        const analyzingSection = document.getElementById("analyzing");
+        const serverError = document.getElementById("server-error");
+
+        const modal = document.getElementById("result-modal");
+        const modalClose = document.getElementById("modal-close");
+
+        const riskLabel = document.getElementById("risk-label");
+        const verdictEl = document.getElementById("verdict");
+        const trustScoreEl = document.getElementById("trust-score");
+        const resultSummary = document.getElementById("result-summary");
+        const metaTitle = document.getElementById("meta-title");
+        const metaDate = document.getElementById("meta-date");
+
+        function openModal() {
+          modal.classList.add("modal--open");
+        }
+
+        function closeModal() {
+          modal.classList.remove("modal--open");
+        }
+
+        function setLoadingState(isLoading) {
+          analyzingSection.hidden = !isLoading;
+        }
+
+        function showFormError(message) {
+          formError.hidden = false;
+          formError.textContent = message;
+        }
+
+        function hideFormError() {
+          formError.hidden = true;
+        }
+
+        function showServerError() {
+          serverError.hidden = false;
+        }
+
+        function hideServerError() {
+          serverError.hidden = true;
+        }
+
+        function updateResultUI({ isReal, trustPercent, title }) {
+          // Riesgo de desinformación + mensaje
+          if (isReal) {
+            riskLabel.textContent = "Riesgo bajo de desinformación";
+            riskLabel.classList.remove("risk-fake");
+            riskLabel.classList.add("risk-real");
+            resultSummary.textContent =
+              "El lenguaje y la estructura de la noticia se asemejan a las noticias catalogadas como reales en el conjunto de entrenamiento.";
+          } else {
+            riskLabel.textContent = "Alto riesgo de desinformación";
+            riskLabel.classList.remove("risk-real");
+            riskLabel.classList.add("risk-fake");
+            resultSummary.textContent =
+              "Se detectan patrones de lenguaje y estilo similares a los de noticias marcadas como falsas. Se recomienda verificar con fuentes oficiales.";
+          }
+
+          // VERDADERO / FALSO
+          verdictEl.textContent = isReal ? "VERDADERO" : "FALSO";
+          verdictEl.classList.toggle("verdict-real", isReal);
+          verdictEl.classList.toggle("verdict-fake", !isReal);
+
+
+          // Metadatos
+          metaTitle.textContent = title || "Datos del análisis";
+          metaDate.textContent = new Date().toLocaleString();
+        }
+
+        async function handleSubmit(event) {
+          event.preventDefault();
+          hideFormError();
+          hideServerError();
+
+          const text = textArea.value.trim();
+          const title = titleInput.value.trim();
+
+          if (!text) {
+            showFormError("Por favor, ingresa algún texto para analizar.");
+            return;
+          }
+
+          setLoadingState(true);
+
+          try {
+            const response = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+              throw new Error(data.error || "Error en la respuesta del servidor");
+            }
+
+            const probReal = Number(data.prob_real ?? 0);
+            const trustPercent = (probReal * 100).toFixed(1);
+            const isReal = probReal >= 0.5;
+
+            updateResultUI({ isReal, trustPercent, title });
+            setLoadingState(false);
+            openModal();
+          } catch (error) {
+            console.error(error);
+            setLoadingState(false);
+            showServerError();
+          }
+        }
+
+        form.addEventListener("submit", handleSubmit);
+
+        modalClose.addEventListener("click", () => {
+          closeModal();
+        });
+
+        modal.addEventListener("click", (event) => {
+          if (event.target.classList.contains("modal__backdrop")) {
+            closeModal();
+          }
+        });
+      });
+    </script>
+  </body>
 </html>
